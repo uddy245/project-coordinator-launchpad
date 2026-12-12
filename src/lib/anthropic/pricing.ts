@@ -6,6 +6,8 @@
  * math honest.
  */
 export const MODEL_PRICING_USD_PER_MTOK: Record<string, { input: number; output: number }> = {
+  "claude-sonnet-5-5": { input: 2, output: 10 },
+  // Retired Nov 30, 2026. Kept so spend sums over older rows stay priced.
   "claude-sonnet-4-5": { input: 3, output: 15 },
   "claude-opus-4-7": { input: 15, output: 75 },
   "claude-haiku-4-5-20251001": { input: 1, output: 5 },

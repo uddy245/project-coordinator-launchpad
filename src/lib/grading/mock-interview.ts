@@ -10,7 +10,7 @@
  * Reuses anthropic client + spend cap from the existing grading stack.
  */
 
-import { anthropic, GRADING_MODEL } from "@/lib/anthropic/client";
+import { anthropic, GRADING_MODEL, modelRequestOptions } from "@/lib/anthropic/client";
 import { checkSpendCap } from "@/lib/grading/spend-guard";
 import { z } from "zod";
 
@@ -73,9 +73,9 @@ Grade now.`;
   const message = await anthropic.messages.create({
     model: GRADING_MODEL,
     max_tokens: 800,
-    temperature: 0,
     system: SYSTEM_PROMPT,
     messages: [{ role: "user", content: userMessage }],
+    ...modelRequestOptions(GRADING_MODEL),
   });
 
   // Concatenate all text blocks. Claude usually returns a single block.

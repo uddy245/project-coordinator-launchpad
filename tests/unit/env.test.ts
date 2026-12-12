@@ -16,8 +16,8 @@ describe("env validation", () => {
     expect(env.ANTHROPIC_SPEND_CAP_USD).toBe(100);
   });
 
-  it("defaults ANTHROPIC_MODEL to claude-sonnet-4-5 when unset", () => {
-    expect(env.ANTHROPIC_MODEL).toBe("claude-sonnet-4-5");
+  it("defaults ANTHROPIC_MODEL to claude-sonnet-5-5 when unset", () => {
+    expect(env.ANTHROPIC_MODEL).toBe("claude-sonnet-5-5");
   });
 
   it("exposes no database or auth secrets as NEXT_PUBLIC_ variables", () => {

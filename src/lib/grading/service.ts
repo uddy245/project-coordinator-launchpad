@@ -2,8 +2,8 @@ import type Anthropic from "@anthropic-ai/sdk";
 import {
   anthropic,
   GRADING_MODEL,
-  GRADING_TEMPERATURE,
   GRADING_MAX_TOKENS,
+  modelRequestOptions,
 } from "@/lib/anthropic/client";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -27,6 +27,8 @@ import { checkSpendCap } from "./spend-guard";
 import { sendEmail } from "@/lib/email/send";
 import { renderGradingComplete } from "@/lib/email/templates/grading-complete";
 
+const GRADE_SYSTEM_PROMPT = `Record your grade by calling the ${GRADE_TOOL_NAME} tool exactly once, with every required field. Do not reply in plain text.`;
+
 export type GradeSubmissionDeps = {
   callClaude?: (
     args: Anthropic.Messages.MessageCreateParamsNonStreaming
@@ -48,7 +50,7 @@ export type GradeWithContextResult = {
 
 /**
  * DB-free grading primitive: given a rubric + prompt + scenario +
- * submission text, call Claude with tool-use forced and validate the
+ * submission text, ask Claude to call the grading tool and validate the
  * output against the rubric-derived Zod schema. Retries once on
  * validation failure. Used directly by the calibration corpus test
  * (no DB, no side effects) and by gradeSubmission (which wraps it
@@ -80,10 +82,12 @@ export async function gradeWithContext(
     const response = await callClaude({
       model: GRADING_MODEL,
       max_tokens: GRADING_MAX_TOKENS,
-      temperature: GRADING_TEMPERATURE,
+      // Sonnet 5.5 rejects a forced tool_choice, so the system prompt asks
+      // for the tool call and the loop below retries if it is missing.
+      system: GRADE_SYSTEM_PROMPT,
       tools: [tool],
-      tool_choice: { type: "tool", name: GRADE_TOOL_NAME },
       messages,
+      ...modelRequestOptions(GRADING_MODEL),
     });
 
     inputTokens += response.usage.input_tokens ?? 0;
@@ -141,8 +145,8 @@ type LoadedContext = {
  *   1. Load submission, lesson scenario, current rubric, current prompt.
  *   2. If submission is not pending, return idempotent success.
  *   3. Flip status → 'grading'.
- *   4. Build tool schema + user prompt; call Claude with tool_choice
- *      forcing record_rubric_scores.
+ *   4. Build tool schema + user prompt; call Claude with the grading tool
+ *      (record_rubric_scores), asked for in the system prompt.
  *   5. Validate the tool input with a rubric-derived Zod schema.
  *   6. On validation failure: retry once with the error appended to
  *      the user message.

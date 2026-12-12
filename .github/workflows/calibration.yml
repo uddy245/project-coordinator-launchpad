@@ -54,7 +54,7 @@ jobs:
           CALIBRATION_FILTER: ${{ inputs.filter }}
           RUN_CALIBRATION: "1"
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ANTHROPIC_MODEL: claude-sonnet-4-5
+          ANTHROPIC_MODEL: claude-sonnet-5-5
           DATABASE_URL: postgres://placeholder:placeholder@localhost:5432/placeholder
           NEON_AUTH_BASE_URL: https://placeholder.neonauth.example.com/neondb/auth
           NEON_AUTH_COOKIE_SECRET: placeholder-neon-auth-cookie-secret-32-chars
