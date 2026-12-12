@@ -22,7 +22,7 @@ import { and, desc, eq, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { lessons, profiles, tutorMessages } from "@/db/schema";
 import { getAppUser } from "@/lib/auth/session";
-import { anthropic } from "@/lib/anthropic/client";
+import { anthropic, modelRequestOptions } from "@/lib/anthropic/client";
 import { env } from "@/env";
 import { getLessonReadingTruncated } from "@/lib/lessons/reading";
 import { checkSpendCap, checkUserMessageCap } from "@/lib/grading/spend-guard";
@@ -245,6 +245,7 @@ export async function POST(request: NextRequest) {
           max_tokens: env.TUTOR_MAX_TOKENS,
           system: systemPrompt,
           messages: messages as Array<{ role: "user" | "assistant"; content: string }>,
+          ...modelRequestOptions(env.TUTOR_MODEL),
         });
 
         for await (const chunk of anthropicStream) {

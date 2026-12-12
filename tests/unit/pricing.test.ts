@@ -10,6 +10,7 @@ import {
 describe("pricing", () => {
   it("returns the published Sonnet 4.5 rates", () => {
     expect(priceFor("claude-sonnet-4-5")).toEqual({ input: 3, output: 15 });
+    expect(priceFor("claude-sonnet-5-5")).toEqual({ input: 2, output: 10 });
   });
 
   it("throws on an unknown model rather than silently under-pricing", () => {

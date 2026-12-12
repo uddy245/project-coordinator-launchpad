@@ -47,9 +47,9 @@ export const env = createEnv({
 
     // Anthropic
     ANTHROPIC_API_KEY: z.string().min(1),
-    ANTHROPIC_MODEL: z.string().default("claude-sonnet-4-5"),
+    ANTHROPIC_MODEL: z.string().default("claude-sonnet-5-5"),
     ANTHROPIC_SPEND_CAP_USD: z.coerce.number().default(100),
-    TUTOR_MODEL: z.string().default("claude-sonnet-4-5"),
+    TUTOR_MODEL: z.string().default("claude-sonnet-5-5"),
     TUTOR_DAILY_MESSAGE_CAP: z.coerce.number().int().default(40),
     TUTOR_MAX_TOKENS: z.coerce.number().int().default(4096),
 

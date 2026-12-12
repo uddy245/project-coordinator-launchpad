@@ -9,7 +9,7 @@
  * Cost: 1 brief per call ≈ $0.005–0.01. Capped by ANTHROPIC_SPEND_CAP_USD.
  */
 
-import { anthropic, GRADING_MODEL } from "@/lib/anthropic/client";
+import { anthropic, GRADING_MODEL, modelRequestOptions } from "@/lib/anthropic/client";
 import { checkSpendCap } from "@/lib/grading/spend-guard";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -90,9 +90,9 @@ Generate ONE new workbook scenario. Output the JSON object now.`;
   const message = await anthropic.messages.create({
     model: GRADING_MODEL,
     max_tokens: 2000,
-    temperature: 0.8,
     system: SYSTEM_PROMPT,
     messages: [{ role: "user", content: userMessage }],
+    ...modelRequestOptions(GRADING_MODEL),
   });
 
   let raw = "";

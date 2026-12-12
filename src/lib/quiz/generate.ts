@@ -13,7 +13,7 @@
  */
 
 import { z } from "zod";
-import { anthropic, GRADING_MODEL } from "@/lib/anthropic/client";
+import { anthropic, GRADING_MODEL, modelRequestOptions } from "@/lib/anthropic/client";
 import { checkSpendCap } from "@/lib/grading/spend-guard";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -98,9 +98,9 @@ Output the JSON array now.`;
   const message = await anthropic.messages.create({
     model: GRADING_MODEL,
     max_tokens: 4000,
-    temperature: 0.7, // Some variability so refresh after refresh isn't identical
     system: SYSTEM_PROMPT,
     messages: [{ role: "user", content: userMessage }],
+    ...modelRequestOptions(GRADING_MODEL),
   });
 
   let raw = "";

@@ -4,7 +4,6 @@ import { env } from "@/env";
 // Pinned model + version — bumping is a deliberate PR per the calibration
 // workflow in BUILD_PLAN.md. Never use `latest` in the grading pipeline.
 export const GRADING_MODEL = env.ANTHROPIC_MODEL;
-export const GRADING_TEMPERATURE = 0;
 export const GRADING_MAX_TOKENS = 2048;
 
 // Lazy-initialised client. Module-level construction broke under
@@ -36,3 +35,20 @@ export const anthropic = new Proxy({} as Anthropic, {
     return Reflect.get(client, prop, receiver);
   },
 });
+
+/**
+ * Request fields that depend on the model, to spread into
+ * `messages.create` / `messages.stream` params.
+ *
+ * Claude Sonnet 5.5 rejects `temperature`/`top_p`, forced `tool_choice`
+ * and `thinking: { type: "disabled" }`. Its lowest thinking setting is
+ * `between_tools`: no extended thinking, so latency and cost stay close
+ * to what we had on Sonnet 4.5. Other models reject `between_tools`, so
+ * it is only sent to Sonnet 5.5.
+ */
+export function modelRequestOptions(model: string): { thinking?: { type: "between_tools" } } {
+  if (model.startsWith("claude-sonnet-5-5")) {
+    return { thinking: { type: "between_tools" } };
+  }
+  return {};
+}
